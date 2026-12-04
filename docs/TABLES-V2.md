@@ -29,7 +29,7 @@ A specific instance of a given series on a particular day. These are uniquely id
 * `news`: When an organizer reschedules or cancels a given day, this string allows them to explain why.
 * `added`: timestamp of when this entry was created.
 * `changed`: timestamp of when this entry was last modified.
-* `pkid` auto assigned integer: deprecated. exists for backwards compatibility.
+* `pkid` auto assigned integer. exists for backwards compatibility. to remove this would need change calendar UIDs and event queries to something like `seriesId/yy-mm-dd.`
 
 ## PRIVATE:
 
