@@ -322,21 +322,67 @@ describe("managing events", () => {
     const imageSource = images.bike.jpg;
     // follows from "creates a new event" which would normally succeed
     // only we attach an image and it should fail because that's diallowed.
-    return request(app)
-      .post(manage_api)
-      .type('form')
-      .field({
-        json: JSON.stringify(eventData)
-      })
-      .attach('file', fs.readFileSync(imageSource), path.basename(imageSource))
-      .then(res => {
-        testData.expectError(res, 'image');
+    return fsp.readFile(imageSource).then((fileData) => {
+      return request(app)
+        .post(manage_api)
+        .type('form')
+        .field({
+          json: JSON.stringify(requestedSeries)
+        })
+        .attach('file', fileData, path.basename(imageSource))
+        .then(res => testing.expectError(res, 'image'));
       });
   });
 });
 
+function getImageTarget(id, imageSource) {
+  return path.join( config.image.dir, id + path.extname(imageSource) );
+}
+
+function postImage(id, imageSource, imageTarget) {
+  // remove any image from earlier tests:
+  return fsp.rm(imageTarget, {force:true}).then(_ => {
+    // act as if we are a client who just created an event
+    // and is posting it back up again, along with the new image.
+    return CalEvent.getByID(3).then(evt => {
+      const statuses = CalDaily.getStatusesByEventId(evt.id);
+      return evt.getDetails(statuses, {includePrivate:true}).then(requestedSeries => {
+        const eventData = Object.assign({
+          secret: testing.user.secret,
+          code_of_conduct: "1",
+          read_comic: "1",
+        }, requestedSeries);
+        return fsp.readFile(imageSource).then((fileData) => {
+          return request(app)
+            .post(manage_api)
+            .type('form')
+            .field({
+              json: JSON.stringify(eventData)
+            })
+            // the tests originally based a filepath here
+            // but that started generating EPIPE errors for reasons.
+            .attach('file', fileData, path.basename(imageSource));
+          });
+      });
+    });
+  });
+}
+
+// some days to request
+const requestedSchedule = [
+  {
+    date: "2023-05-24",
+    status: "A",
+  },
+  {
+    date: "2023-05-26",
+    status: "C",
+    newsflash: "not the news",
+  },
+];
+
 // minimal json for pushing a new event
-const eventData = {
+const requestedSeries = {
   "title": "new event",
   "details": "some details",
   "venue": "the secret hideout",
@@ -347,13 +393,6 @@ const eventData = {
   "code_of_conduct": "1",
   "read_comic": "1",
   "time": "3:15 PM", // time is sent with meridian for some reason.
-  // currently, these aren't actually needed...
-  // tbd: maybe it should require at least one when creating an event?
-  "datestatuses": [{
-    "date": "2023-05-24",
-  },{
-    "date": "2023-05-26",
-    "newsflash": "not the news",
-  }]
+  "datestatuses": requestedSchedule,
 }
 

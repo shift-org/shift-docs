@@ -39,9 +39,13 @@ class EventValidator extends FormValidator {
       return this.select(showable).shorthand(Showable, fallback);
     } else {
       // the php endpoints uses a pair of values
-      const defaultPrint = (fallback === Showable.Public || fallback === Showable.Printable);
-      const defaultVisible = (fallback === Showable.Public || fallback === Showable.Visible);
-      const hide = this.select(`hide${field}`).simpleFlag(!defaultVisible);
+      // we never care whether the print settings were specified: we fallback to "dont print"
+      const defaultPrint = fallback === Showable.Public || fallback === Showable.Printable;
+      // we somethings care whether the hide settings were specified:
+      // email does, and it it has fallback of undefined
+      // if nothing was specified, an undefined fallback generates an error.
+      const defaultHide = (fallback !== undefined) ? (fallback !== Showable.Public && fallback !== Showable.Visible) : undefined;
+      const hide = this.select(`hide${field}`).simpleFlag(defaultHide);
       const print = this.select(`print${field}`).simpleFlag(defaultPrint);
       const show = Showable.combine(!hide, print);
       return show.value;
@@ -138,7 +142,7 @@ function newValidator(input, errors) {
         defaultLoop = undefined,     // true, false, or undefined for required.
         defaultSaftey = undefined,   // true, false, or undefined for required.
         defaultShow = {              // these all default to hidden expect for the website
-          email: Showable.Private,
+          email: undefined,
           phone: Showable.Private,
           contact: Showable.Private,
           website: Showable.Visible, // by default: seen online but not printed
