@@ -68,11 +68,12 @@ class CalDaily {
 
   // promises one day of a published event
   // pkid is the id of the scheduled day
-  // yields null if not found ( or not published. )
+  // yields null if not found, not published, deleted, or delisted.
   static getByDailyID(pkid) {
     return knex
       .query('view_event_schedule')
       .where('pkid', pkid)
+      .whereNot('eventstatus', EventStatus.Delisted.toString())
       .first()
       .then(function(at) {
         return at? addMethods(at): null;

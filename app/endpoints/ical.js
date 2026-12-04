@@ -175,7 +175,8 @@ function buildCurrent() {
   const now = dt.getNow();
   const started = now.subtract(1, 'month');
   const ended = now.add(6, 'month');
-  return CalDaily.getDateRange(started, ended).then((dailies) => {
+  const includeDeleted = true;
+  return CalDaily.getDateRange(started, ended, includeDeleted).then((dailies) => {
     return buildEntries(dailies);
   });
 }

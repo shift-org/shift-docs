@@ -65,7 +65,7 @@ select
   case is_scheduled
     when 1 then 'A'
     when 0 then 'C'
-    when null then 'D'
+    else 'D'
   end ${collate} as eventstatus,
   news as newsflash
 from cal_schedule;
