@@ -28,7 +28,7 @@ services:
 
   db:
     restart: always
-    image: mysql:8.4.11
+    image: mysql:8.4.13
     command: mysqld  --mysql-native-password=ON
     environment:
       - MYSQL_ROOT_PASSWORD
@@ -79,7 +79,7 @@ services:
         - SMTP_PASS
     # by default the node image will run "node"
     # https://github.com/nodejs/docker-node/blob/main/docker-entrypoint.sh
-    # override to run npm start; which auto installs from package-lock.json
+    # override to run npm start; its prestart runs `npm ci`, installing exactly what package-lock.json lists
     command: npm start
     working_dir: /shift
     volumes:
@@ -88,6 +88,7 @@ services:
       - ./app:/shift/app/
       - ./tools:/shift/tools/
       - ./package.json:/shift/package.json
+      - ./package-lock.json:/shift/package-lock.json
       - modules:/shift/node_modules/
 
       # provide access to images:
